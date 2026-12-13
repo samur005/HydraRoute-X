@@ -1,0 +1,5 @@
+{
+  "peer": "vpn.example.test:443",
+  "hashes": "replace-locally",
+  "password": "replace-locally"
+}

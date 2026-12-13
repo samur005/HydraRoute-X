@@ -44,6 +44,18 @@
 
 ---
 
+## Тестовые дополнения HydraRoute-X
+
+Эти дополнения находятся в репозитории и не входят в штатный пакет `hrneo`.
+Они не меняют конфигурацию или маршрутизацию сами.
+
+- [qWDTT для MIPS и ARM64](contrib/qwdtt/README.md): внешний IPv4/TCP-адаптер.
+  Для Cudy TR3000 есть [первый ARM64-пререлиз](https://github.com/samur005/HydraRoute-X/releases/tag/neo-qwdtt-cudy-arm64-preview.1).
+- [Импорт подписок](contrib/subscription/README.md): Xray JSON и ссылки,
+  частные конфигурации для qWDTT, AnyTLS и Shadowsocks.
+- [Режим «Весь интернет-трафик»](contrib/all-traffic/README.md): отдельный
+  тестовый профиль для VPN с поддержкой IPv4 и IPv6. Не заменяет профиль по доменам.
+
 ## Системные требования
 
 - Роутер Keenetic с прошивкой выше v4.3.6
