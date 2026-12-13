@@ -5,7 +5,7 @@ set -eu
 probe=$1
 case "$probe" in https://*) ;; *) echo "HTTPS probe required" >&2; exit 2;; esac
 here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-if [ "$here" = /opt/neo-preview/qwdtt ]; then
+if [ -x "$here/hrneo-qwdtt" ] && [ -x "$here/hrneo-tun2socks" ]; then
  qwdtt="$here/hrneo-qwdtt"
  tun2socks="$here/hrneo-tun2socks"
  profile="$here/profile.json"

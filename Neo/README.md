@@ -49,6 +49,7 @@
 Эти дополнения находятся в репозитории и не входят в штатный пакет `hrneo`.
 Они не меняют конфигурацию или маршрутизацию сами.
 
+- [Установка одной командой](contrib/installer/README.md): Neo, HRWeb и qWDTT для ARM64 и MIPS.
 - [qWDTT для MIPS и ARM64](contrib/qwdtt/README.md): внешний IPv4/TCP-адаптер.
   Для Cudy TR3000 есть [первый ARM64-пререлиз](https://github.com/samur005/HydraRoute-X/releases/tag/neo-qwdtt-cudy-arm64-preview.1).
 - [Импорт подписок](contrib/subscription/README.md): Xray JSON и ссылки,

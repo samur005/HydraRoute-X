@@ -39,6 +39,17 @@ s=s.replace(needle, '''    neoProfilePath := flag.String("neo-profile", "", "loa
     if profile.Obfs != "" { *obfsMode = profile.Obfs }
     *turnTCP, *noDTLS = profile.TurnTCP, profile.NoTLS
 ''')
+entry='func main() {'
+assert s.count(entry)==1
+s=s.replace(entry,entry + """
+    // This offline importer must run before the upstream stdin reader starts.
+    if len(os.Args) > 1 && os.Args[1] == "--neo-import-link" {
+        if len(os.Args) != 3 { log.Fatal("Usage: --neo-import-link NEW_PROFILE < link") }
+        if err := importNeoLink(os.Args[2], os.Stdin); err != nil { log.Fatal(err) }
+        fmt.Println("Private qWDTT profile saved. No tunnel started.")
+        return
+    }
+""")
 p.write_text(s)
 PY
 cd "$src_go"
