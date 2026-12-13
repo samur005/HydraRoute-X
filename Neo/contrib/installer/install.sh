@@ -33,12 +33,41 @@ case "$(uname -m)" in
  *) die 'Unsupported CPU; nothing installed' ;;
 esac
 /opt/bin/opkg print-architecture | awk -v abi="$abi" '$1=="arch" && $2==abi {found=1} END{exit !found}' || die 'Entware ABI mismatch; nothing installed'
+print_panel_summary() {
+ state=$1
+ lan=$(ip -4 -o addr show dev br0 2>/dev/null | awk 'NR==1 {sub(/\/.*/, "", $4); print $4}')
+ case "$lan" in
+  10.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*|192.168.*)
+   if [ "$state" = ready ]; then
+    printf 'HRWeb: http://%s:2000/\n' "$lan"
+   else
+    printf 'HRWeb после запуска: http://%s:2000/\n' "$lan"
+   fi
+   ;;
+  *) echo 'HRWeb: не удалось определить локальный IPv4-адрес br0.' ;;
+ esac
+ echo 'Логин: учётная запись Keenetic (обычно admin).'
+ echo 'Пароль: текущий пароль этой учётной записи Keenetic; установщик его не выводит и не меняет.'
+}
+finish_panel() {
+ if [ "$panel" != 1 ]; then
+  echo 'Запуск HRWeb не запрошен.'
+  print_panel_summary skipped
+ elif "$dst/neo-x" panel-start; then
+  print_panel_summary ready
+ else
+  echo 'Файлы установлены, но запуск HRWeb не подтверждён.' >&2
+  [ ! -f "$dst/hrweb.log" ] || printf 'Журнал HRWeb: %s/hrweb.log\n' "$dst" >&2
+  print_panel_summary failed
+  return 1
+ fi
+}
 if [ -e "$dst" ] || [ -L "$dst" ]; then
  [ ! -L "$dst" ] && [ -f "$dst/.neo-x-preview-2" ] && [ -x "$dst/neo-x" ] ||
   die 'Destination already exists and is not a verified installation; left unchanged'
  echo "Already installed: $dst"
  "$dst/neo-x" status
- if [ "$panel" = 1 ]; then "$dst/neo-x" panel-start; fi
+ finish_panel
  exit 0
 fi
 fetch() {
@@ -88,7 +117,5 @@ printf '%s\n' "$arch" > "$tmp/ready/.neo-x-preview-2"
 [ ! -e "$dst" ] && [ ! -L "$dst" ] || die 'Destination changed; left unchanged'
 mv "$tmp/ready" "$dst"
 echo "Installed Neo, HRWeb and qWDTT in $dst. Routes and startup unchanged."
-if [ "$panel" = 1 ]; then
- "$dst/neo-x" panel-start || { echo "Installed; HRWeb was not started. See $dst/hrweb.log"; exit 1; }
-fi
+finish_panel
 printf 'To import one qWDTT link privately: %s/neo-x import-qwdtt\n' "$dst"
